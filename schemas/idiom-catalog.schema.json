@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mc-blueprint/mc-blueprint-patterns/schemas/idiom-catalog.schema.json",
+  "title": "Architectural idiom catalog v1",
+  "description": "複数セル占有の建築イディオム（窓・鎧戸・入口・軒・装飾）の最小必要ベイ幅・高さ・占有セル相対範囲を定義する軽量カタログ。",
+  "type": "object",
+  "required": [
+    "formatVersion",
+    "style",
+    "idioms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "style": {
+      "enum": [
+        "japanese",
+        "medieval",
+        "modern"
+      ]
+    },
+    "idioms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/idiom"
+      }
+    }
+  },
+  "$defs": {
+    "coord3": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "integer" },
+        { "type": "integer" },
+        { "type": "integer" }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "bounds3": {
+      "description": "両端包含の相対整数ブロック範囲 [[x1, y1, z1], [x2, y2, z2]]（右手系: +x東/ベイ幅, +y上/高さ, +z南/屋外側）",
+      "type": "array",
+      "prefixItems": [
+        { "$ref": "#/$defs/coord3" },
+        { "$ref": "#/$defs/coord3" }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "part": {
+      "type": "object",
+      "required": [
+        "role",
+        "bounds",
+        "block_hint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "bounds": {
+          "$ref": "#/$defs/bounds3"
+        },
+        "block_hint": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "idiom": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "summary",
+        "styles",
+        "min_bay_width",
+        "min_height",
+        "occupied_cells"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+[.][a-z0-9_]+$"
+        },
+        "category": {
+          "enum": [
+            "window",
+            "shutter",
+            "entrance",
+            "eave",
+            "decoration"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "styles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "japanese",
+              "medieval",
+              "modern"
+            ]
+          }
+        },
+        "min_bay_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occupied_cells": {
+          "type": "object",
+          "required": [
+            "bounds",
+            "parts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "bounds": {
+              "$ref": "#/$defs/bounds3"
+            },
+            "parts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/part"
+              }
+            }
+          }
+        },
+        "clearance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "opening_width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "opening_height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "fallback_when_narrow": {
+          "type": "object",
+          "required": [
+            "max_bay_width",
+            "suggestion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "max_bay_width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "suggestion": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "related_modules": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+[.][a-z0-9_]+$"
+          }
+        }
+      }
+    }
+  }
+}
