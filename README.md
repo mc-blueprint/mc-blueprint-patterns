@@ -7,6 +7,8 @@
 - `styles/`：様式の規則（柱間・階高・壁面の奥行きの層・装飾密度・屋根・既定の材質）
 - `modules/`：モジュール（外壁区画・窓・門・屋根・街灯など）。材質を変えられる配置は役割と形状で指定し、生成時に様式の材質が割り当てられる。air・ガラス・ランタンなど機能を持つブロックは具体指定を保つ
 - `layouts/`：敷地・街路の規則（街並み・城郭・地下都市）
+- `idioms/`：複数セル占有の建築イディオム（窓・鎧戸・入口・軒・装飾）の最小必要ベイ幅・高さ・占有セル相対範囲メタデータ（v2 MCP Resource 参照用軽量カタログ）
+- `schemas/`：本リポジトリ固有のカタログ検証用 JSON Schema（`idiom-catalog.schema.json`）
 - `sources.yaml`：パターンの出典と許諾
 
 ## medieval の敷地規則
@@ -54,4 +56,13 @@ Python 3.12 の一時仮想環境に、パターン形式の検証を含む mc-b
 py -3.12 -m venv ..\.venv
 ..\.venv\Scripts\python.exe -m pip install "mc-blueprint @ git+https://github.com/mc-blueprint/mc-blueprint@9d4ec83d0306e4ec243b236d141226474ab01d0c"
 ..\.venv\Scripts\mcblueprint.exe check --strict .
+```
+
+### 建築イディオムメタデータの検証
+
+`idioms/*.yaml` は `schemas/idiom-catalog.schema.json` と `scripts/validate_idioms.py` でスキーマ・占有セル整合・参照モジュール実在性を検証する。
+
+```powershell
+..\.venv\Scripts\python.exe scripts/validate_idioms.py .
+..\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
